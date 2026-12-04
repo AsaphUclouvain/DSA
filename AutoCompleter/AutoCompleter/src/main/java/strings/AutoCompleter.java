@@ -87,6 +87,18 @@ public class AutoCompleter {
         return node;
     }
 
+    private Node getLastNode(String prefix){
+        Node node = this.root;
+        int i = 0;
+        while (i < prefix.length() - 1){
+            if (node == null)
+                return null;
+            node = node.next[charToIndex(prefix.charAt(i))];
+            i++;
+        }
+        return node;
+    }
+
 
     /**
      * Returns the shortest (number of letters) word in the dictionary
@@ -102,7 +114,23 @@ public class AutoCompleter {
      *         in case of ties, the lexicographically smallest word is returned.
      */
     public String complete(String prefix) {
-        // TODO
-         return null;
+        Deque<Node> q = ArrayDeque<>();
+        Node lastNode = getLastNode(prefix);
+        if (lastNode == null)
+            return String(); //empty string
+        StringBuilder sb = new StringBuilder(prefix);
+        q.add(lastNode);
+        while (!q.isEmpty()){
+            Node cur = q.poll();
+            if (cur == null)
+                continue;
+            if (cur.isKey)
+                return sb.toString();
+            sb.append(indexToChar());
+            for (int i = 0; i < 26; i++){
+                q.add(cur.next[i]);
+            }
+        }
+        return null;
     }
 }
