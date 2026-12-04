@@ -28,6 +28,7 @@ public class AutoCompleter {
      */
     private static class Node {
         int index = 0;
+        Node parent = null;
         boolean isKey = false;
         private Node[] next = new Node[R];
     }
@@ -92,11 +93,14 @@ public class AutoCompleter {
 
     private Node getLastNode(String prefix){
         Node node = this.root;
+        Node next_node
         int i = 0;
         while (i < prefix.length()){
             if (node == null)
                 return null;
-            node = node.next[charToIndex(prefix.charAt(i))];
+            next_node = node.next[charToIndex(prefix.charAt(i))];
+            next_node.parent = node;
+            node = next_node;
             i++;
         }
         return node;
