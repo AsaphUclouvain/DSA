@@ -27,6 +27,7 @@ public class AutoCompleter {
      * (one for each letter of the alphabet) and a flag is_key indicating if it represents the end of a word.
      */
     private static class Node {
+        int index = 0;
         boolean isKey = false;
         private Node[] next = new Node[R];
     }
@@ -83,7 +84,9 @@ public class AutoCompleter {
             return node;
         }
         char c = word.charAt(d);
-        node.next[charToIndex(c)] = insert(node.next[charToIndex(c)], word, d+1);
+        idx = charToIndex(c);
+        node.index = idx;
+        node.next[idx] = insert(node.next[idx], word, d+1);
         return node;
     }
 
@@ -119,18 +122,19 @@ public class AutoCompleter {
         if (lastNode == null)
             return String(); //empty string
         StringBuilder sb = new StringBuilder(prefix);
-        q.add(lastNode);
+        for (int i = 0; i < 26; i ++)
+            q.add(lastNode.next[i]);
         while (!q.isEmpty()){
             Node cur = q.poll();
             if (cur == null)
                 continue;
             if (cur.isKey)
                 return sb.toString();
-            sb.append(indexToChar());
+            sb.append(indexToChar(cur.index));
             for (int i = 0; i < 26; i++){
                 q.add(cur.next[i]);
             }
         }
-        return null;
+        return sb.toString();
     }
 }
