@@ -93,7 +93,7 @@ public class AutoCompleter {
 
     private Node getLastNode(String prefix){
         Node node = this.root;
-        Node next_node
+        Node next_node;
         int i = 0;
         while (i < prefix.length()){
             if (node == null)
@@ -123,20 +123,34 @@ public class AutoCompleter {
     public String complete(String prefix) {
         Deque<Node> q = ArrayDeque<>();
         Node lastNode = getLastNode(prefix);
+        StringBuilder sb = new StringBuilder();
         if (lastNode == null)
-            return String(); //empty string
-        StringBuilder sb = new StringBuilder(prefix);
-        for (int i = 0; i < 26; i ++)
-            q.add(lastNode.next[i]);
+            return sb.toString(); //empty string
+        for (int i = 0; i < 26; i ++) {
+            if (lastNode.next[i] != null){
+                lastNode.next[i].parent = lastNode;
+                q.add(lastNode.next[i]);
+            }
+        }
         while (!q.isEmpty()){
             Node cur = q.poll();
             if (cur == null)
                 continue;
-            if (cur.isKey)
-                return sb.toString();
-            sb.append(indexToChar(cur.index));
+            if (cur.isKey){
+                while (cur.parent != null){
+                    cur = cur.parent;
+                    sub.append(indexToChar(cur.index));
+                }
+                for (int i = prefix.length() - 1; i >= 0; i--){
+                    sb.append(prefix.charAt(i));
+                }
+                return sb.reverse().toString();
+            };
             for (int i = 0; i < 26; i++){
-                q.add(cur.next[i]);
+                if (cur.next[i] != null){
+                    cur.next[i].parent = cur;
+                    q.add(cur.next[i]);
+                }
             }
         }
         return sb.toString();
