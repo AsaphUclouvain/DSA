@@ -93,7 +93,7 @@ public class AutoCompleter {
     private Node getLastNode(String prefix){
         Node node = this.root;
         int i = 0;
-        while (i < prefix.length() - 1){
+        while (i < prefix.length()){
             if (node == null)
                 return null;
             node = node.next[charToIndex(prefix.charAt(i))];
